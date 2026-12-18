@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>가족 메모리 아카이브 통신 테스트</title>
+</head>
+<body>
+  <h2>가족 메모리 아카이브 통신 테스트</h2>
+  <button id="testBtn">GAS POST 통신 테스트</button>
+  <pre id="result">테스트 대기 중</pre>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbzKaPE_0f-4W48aXIlHl1t1hpxCgOil1SHRnuv4pIXVv-paB28SZKqEN1buvedVqw05pQ/exec";
+
+    document.getElementById("testBtn").addEventListener("click", async () => {
+      const result = document.getElementById("result");
+      const nonce = crypto.randomUUID();
+
+      result.textContent = "통신 중...";
+
+      try {
+        const response = await fetch(GAS_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify({
+            action: "ping",
+            nonce: nonce
+          }),
+          redirect: "follow"
+        });
+
+        const text = await response.text();
+        const data = JSON.parse(text);
+
+        result.textContent = JSON.stringify({
+          httpStatus: response.status,
+          redirected: response.redirected,
+          jsonReceived: true,
+          nonceMatched: data.received?.nonce === nonce,
+          response: data
+        }, null, 2);
+
+      } catch (error) {
+        result.textContent = "통신 오류: " + error.message;
+      }
+    });
+  </script>
+</body>
+</html>
